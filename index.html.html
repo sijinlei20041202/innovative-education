@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>思政元宇宙 - 沉浸式思政教育平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #e74c3c;
+            --secondary-color: #3498db;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --tencent-blue: #0084ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            color: #333;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, var(--tencent-blue), #1a1a2e);
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* 动态背景层 */
+        .dynamic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        /* 粒子效果 */
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            filter: blur(1px);
+            z-index: 1;
+        }
+        
+        /* 波纹效果 */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(0);
+            animation: ripple 6s infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        /* 星空效果 */
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+            z-index: 3;
+        }
+        
+        /* 动画定义 */
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.8; }
+            25% { transform: translate(50px, 50px) rotate(90deg); opacity: 1; }
+            50% { transform: translate(0, 100px) rotate(180deg); opacity: 0.8; }
+            75% { transform: translate(-50px, 50px) rotate(270deg); opacity: 1; }
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 0.8; }
+            100% { transform: scale(8); opacity: 0; }
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        /* 滚动进度条 */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: transparent;
+            z-index: 1000;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0;
+            transition: width 0.2s;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            background-color: rgba(0, 132, 255, 0.9);
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+            color: #ffde59;
+        }
+        
+        /* 主内容区 */
+        .content-wrapper {
+            padding-top: 80px;
+        }
+        
+        section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+            color: white;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* 首页区域 */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1.2rem;
+            color: white;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        
+        /* 特性卡片 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.8rem 1.5rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #ffde59;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: white;
+            text-align: center;
+        }
+        
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.6;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        
+        /* 虚拟场景部分 */
+        .scene-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.8rem;
+        }
+        
+        .scene-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .scene-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        .scene-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .scene-info {
+            padding: 1.5rem;
+        }
+        
+        .scene-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: white;
+        }
+        
+        .scene-info p {
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        /* 页脚 */
+        footer {
+            background: rgba(0, 0, 0, 0.25);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+        
+        .copyright {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 5rem 1.5rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            section {
+                padding: 3rem 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 滚动进度条 -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <!-- 动态背景层 -->
+    <div class="dynamic-bg" id="dynamicBg">
+        <!-- 粒子将通过JS动态添加 -->
+        <div id="particles-js"></div>
+        <div id="stars-container"></div>
+        <!-- 波纹效果 -->
+        <div class="ripple" style="left: 20%; top: 30%;"></div>
+        <div class="ripple" style="left: 75%; top: 65%; animation-delay: 2s;"></div>
+    </div>
+    
+    <!-- 导航栏 -->
+    <nav class="navbar" id="navbar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            思政元宇宙
+        </div>
+    </nav>
+    
+    <!-- 主内容区 -->
+    <div class="content-wrapper">
+        <!-- 首页区域 -->
+        <section class="hero">
+            <h1>思政元宇宙——开启沉浸式思政教育新时代</h1>
+            <p>融合VR/AR、区块链、云计算等前沿技术，打造全方位、多维度、互动性强的思政教育元宇宙平台</p>
+            <a href="#features" class="cta-button">探索平台</a>
+        </section>
+        
+        <!-- 项目背景 -->
+        <section id="background">
+            <div class="section-header">
+                <h2 class="section-title">项目背景与意义</h2>
+                <p class="section-subtitle">创新思政教育模式，适应新时代教育需求</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>传统教育的局限性</h3>
+                    <p>传统思政教育方式单一，学生被动接受知识，缺乏互动与参与感。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-vr-cardboard"></i>
+                    </div>
+                    <h3>元宇宙技术机遇</h3>
+                    <p>利用VR/AR技术让学生身临其境地感受思政场景，提升学习效果。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>教育变革意义</h3>
+                    <p>沉浸式学习和互动体验增强学习兴趣和记忆，培养创新意识和实践能力。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 平台特色 -->
+        <section id="features">
+            <div class="section-header">
+                <h2 class="section-title">平台核心特色</h2>
+                <p class="section-subtitle">创新技术赋能思政教育，打造沉浸式学习体验</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h3>沉浸式体验</h3>
+                    <p>通过VR/AR技术让学生身临其境地感受历史场景，增强学习代入感。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>互动式学习</h3>
+                    <p>学生可与虚拟环境中的元素、角色互动，提升参与度。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <h3>跨学科融合</h3>
+                    <p>思政课程与多学科深度融合，拓宽学生视野，培养综合思维能力。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 虚拟场景 -->
+        <section id="scenes">
+            <div class="section-header">
+                <h2 class="section-title">虚拟场景亮点展示</h2>
+                <p class="section-subtitle">创新技术赋能思政教育，打造沉浸式学习体验</p>
+            </div>
+            
+            <div class="scene-content">
+                <div class="scene-card">
+                    <div class="scene-image" style="background-image: url('https://images.unsplash.com/photo-1580130732478-4d17af53a9d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="scene-info">
+                        <h3>长征路线虚拟漫游</h3>
+                        <p>学生可沿着长征路线"跋涉"，感受长征精神。</p>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-image" style="background-image: url('https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="scene-info">
+                        <h3>延安窑洞场景重现</h3>
+                        <p>通过与虚拟角色互动，体验先辈们为理想信念不懈奋斗的历程。</p>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-image" style="background-image: url('https://images.unsplash.com/photo-1573164713988-8665fc963095?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');"></div>
+                    <div class="scene-info">
+                        <h3>量子计算模拟</h3>
+                        <p>直观呈现量子比特特性，帮助学生理解复杂概念。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 应用前景 -->
+        <section id="application">
+            <div class="section-header">
+                <h2 class="section-title">应用前景</h2>
+                <p class="section-subtitle">多领域应用，广泛推广</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <h3>学校教育</h3>
+                    <p>数字化思政教育平台能整合丰富教学资源，打破传统教学时空限制。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3>职业培训</h3>
+                    <p>为社会人员和职业群体提供灵活的学习方式，支持随时随地学习。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3>国际交流</h3>
+                    <p>通过在线交流和资源共享，促进不同文化背景下的教育交流。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 总结展望 -->
+        <section id="summary">
+            <div class="section-header">
+                <h2 class="section-title">总结与展望</h2>
+                <p class="section-subtitle">思政元宇宙 - 沉浸式数字化思政教育平台</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>成果回顾</h3>
+                    <p>整合了丰富的思政教育资源，利用前沿技术创新教学方式。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3>未来展望</h3>
+                    <p>向智能化、国际化迈入，加强国际合作，拓展社会应用。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer>
+            <p class="copyright">© 2025 思政元宇宙 - 沉浸式思政教育平台</p>
+            <p>感谢观看</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript部分 -->
+    <script>
+        // 确保DOM完全加载
+        document.addEventListener('DOMContentLoaded', function() {
+            // 创建粒子效果
+            function createParticles() {
+                const container = document.getElementById('particles-js');
+                const particleCount = 40;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    // 随机大小
+                    const size = Math.random() * 15 + 8;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    // 随机位置
+                    particle.style.left = `${Math.random() * 100}%`;
+                    particle.style.top = `${Math.random() * 100}%`;
+                    
+                    // 随机动画效果
+                    particle.style.animationDuration = `${Math.random() * 15 + 8}s`;
+                    particle.style.animationDelay = `${Math.random() * 3}s`;
+                    
+                    container.appendChild(particle);
+                }
+            }
+            
+            // 创建星星效果
+            function createStars() {
+                const container = document.getElementById('stars-container');
+                const starCount = 100;
+                
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    
+                    // 随机大小
+                    const size = Math.random() * 2 + 1;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    
+                    // 随机位置
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    
+                    // 随机闪烁效果
+                    star.style.animationDuration = `${Math.random() * 4 + 2}s`;
+                    star.style.animationDelay = `${Math.random() * 3}s`;
+                    
+                    container.appendChild(star);
+                }
+            }
+            
+            // 初始化所有效果
+            createParticles();
+            createStars();
+            
+            // 滚动事件
+            window.addEventListener('scroll', function() {
+                // 更新进度条
+                const scrollTop = document.documentElement.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (scrollTop / scrollHeight) * 100;
+                document.getElementById('progressBar').style.width = scrolled + '%';
+                
+                // 导航栏效果
+                const navbar = document.getElementById('navbar');
+                if (scrollTop > 50) {
+                    navbar.style.padding = '0.8rem 2rem';
+                    navbar.style.background = 'rgba(0, 132, 255, 0.95)';
+                } else {
+                    navbar.style.padding = '1.2rem 2rem';
+                    navbar.style.background = 'rgba(0, 132, 255, 0.9)';
+                }
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
